@@ -3,66 +3,167 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>掲示板【運営専用管理画面】</title>
+  <title>【運営専用】掲示板管理パネル</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif; max-width: 750px; margin: 20px auto; padding: 0 15px 100px; background: #f4f4f4; color: #222; }
-    .box { background: #fff; padding: 15px; margin-bottom: 18px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    input, textarea, select { width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 8px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 750px;
+      margin: 20px auto;
+      padding: 0 15px 100px;
+      background: #f4f4f4;
+      color: #222;
+      -webkit-text-size-adjust: 100%;
+    }
+    .admin-bar {
+      background: #b91c1c;
+      color: #fff;
+      padding: 12px 15px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .admin-bar input {
+      margin: 0;
+      width: 220px;
+      background: #fff;
+      color: #222;
+    }
+    h1 { font-size: 1.3em; margin: 0; }
+    h2 { font-size: 1.25em; line-height: 1.4; overflow-wrap: anywhere; }
+    h3 { font-size: 1.05em; margin: 0 0 10px; }
+    .box { background: #fff; padding: 15px; margin-bottom: 16px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    input, textarea, select {
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { resize: vertical; }
     .row { display: flex; gap: 10px; }
-    .row > * { flex: 1; }
-    button { padding: 8px 16px; cursor: pointer; background: #0066cc; color: #fff; border: none; border-radius: 4px; font-size: 14px; touch-action: manipulation; }
+    .row > * { flex: 1; min-width: 0; }
+    button {
+      padding: 8px 16px;
+      cursor: pointer;
+      background: #b91c1c;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      touch-action: manipulation;
+    }
     button:disabled { background: #999; cursor: not-allowed; }
-    .btn-del { background: #fff; color: #555; border: 1px solid #ccc; padding: 2px 8px; font-size: 0.78em; border-radius: 4px; margin-left: 6px; transition: all 0.15s; }
-    .btn-del:hover { background: #fff5f5; color: #c5221f; border-color: #e0a8a8; }
-    .badge { background: #e0ecf8; color: #0055aa; padding: 2px 8px; border-radius: 12px; font-size: 0.78em; margin-right: 6px; display: inline-block; }
-    .badge-admin-cat { background: #fce8e6; color: #c5221f; font-weight: bold; }
-    .admin-badge { background: #c5221f; color: #fff; font-size: 0.72em; font-weight: bold; padding: 1px 6px; border-radius: 4px; margin-left: 4px; display: inline-flex; align-items: center; line-height: 1.2; vertical-align: middle; }
-    .author-admin { color: #c5221f; font-weight: bold; background: #fff0f0; padding: 1px 5px; border-radius: 4px; }
+    .btn-del {
+      background: #fff;
+      color: #b91c1c;
+      border: 1px solid #f5c2c7;
+      padding: 2px 8px;
+      font-size: 0.78em;
+      border-radius: 4px;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .btn-del:hover {
+      background: #b91c1c;
+      color: #fff;
+      border-color: #b91c1c;
+    }
+    .badge { background: #e0ecf8; color: #0055aa; padding: 2px 8px; border-radius: 12px; font-size: 0.8em; margin-right: 6px; display: inline-block; }
+    .badge-admin-cat { background: #fce8e6; color: #c5221f; }
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #d93025;
+      color: #fff;
+      font-size: 0.72em;
+      font-weight: bold;
+      padding: 2px 6px;
+      border-radius: 3px;
+      margin-left: 5px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    .author-admin {
+      color: #c5221f;
+      background: #fce8e6;
+      padding: 1px 6px;
+      border-radius: 3px;
+      font-weight: bold;
+    }
+    .user-id { font-family: monospace; font-size: 0.85em; color: #777; margin-left: 6px; }
     .thread-item { border-bottom: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .thread-item:last-child { border-bottom: none; }
-    .thread-item.is-admin-row { background: #fffdf5; padding: 10px 8px; border-radius: 4px; border-left: 3px solid #c5221f; }
-    .thread-main { cursor: pointer; flex: 1; min-width: 0; }
+    .thread-main { cursor: pointer; flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .thread-main:hover strong { text-decoration: underline; }
-    .comment { border-top: 1px solid #eee; padding: 7px 0 6px; }
-    .comment.is-admin-comment { background: #fffbeb; border-left: 3px solid #c5221f; padding: 8px 10px; margin: 4px 0; border-radius: 4px; }
-    .comment-body { margin: 4px 0; line-height: 1.38; font-size: 0.95rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .comment.is-admin-comment .comment-body { font-weight: 500; color: #1a1a1a; }
-    .comment-footer { display: flex; justify-content: flex-start; align-items: center; margin-top: 4px; }
-    .btn-like { background: #fff; color: #555; border: 1px solid #ddd; border-radius: 14px; padding: 2px 10px; font-size: 0.8em; display: inline-flex; align-items: center; gap: 4px; }
-    .btn-like:hover { background: #fff5f7; border-color: #f3b5c4; }
-    .btn-like.liked { background: #ffeef2; color: #d9305c; border-color: #f3b5c4; font-weight: bold; }
-    .meta { font-size: 0.82em; color: #666; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; line-height: 1.3; }
-    .user-id { font-family: monospace; font-size: 0.92em; color: #777; background: #f0f0f0; padding: 0 4px; border-radius: 3px; }
-    #scroll-top-btn { position: fixed; right: 18px; bottom: 20px; width: 42px; height: 42px; border-radius: 50%; background: rgba(0, 102, 204, 0.88); color: #fff; font-size: 18px; font-weight: bold; box-shadow: 0 2px 6px rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; padding: 0; z-index: 999; }
-    #scroll-top-btn:hover { background: #0052a3; }
-    @media (max-width: 600px) {
-      body { margin: 10px auto; padding: 0 10px 100px; }
-      .box { padding: 12px; }
-      .row { flex-direction: column; gap: 0; }
-      input, textarea, select { font-size: 16px; }
+    .comment { border-top: 1px solid #eee; padding: 8px 6px 6px; }
+    .comment:first-child { border-top: none; }
+    .comment-admin {
+      background: #fff8e6;
+      border-left: 4px solid #f59e0b;
+      border-radius: 4px;
+      margin: 4px 0;
+    }
+    .comment-body { margin: 4px 0; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .comment-admin .comment-body { font-weight: 500; }
+    .meta {
+      font-size: 0.82em;
+      color: #666;
+      line-height: 1.35;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 2px;
+    }
+    #scroll-top-btn {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #333;
+      color: #fff;
+      font-size: 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      z-index: 100;
     }
 
-    .admin-bar { background: #2c1a1d; color: #fff; padding: 12px 15px; border-radius: 6px; margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .admin-bar-title { font-weight: bold; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; }
-    .admin-bar input { width: auto; min-width: 200px; margin-bottom: 0; background: #fff; color: #222; }
+    @media (max-width: 600px) {
+      body { margin: 10px auto; padding: 0 10px 90px; }
+      .box { padding: 12px; margin-bottom: 12px; }
+      .row { flex-direction: column; gap: 0; }
+      input, textarea, select { font-size: 16px; }
+      .admin-bar input { width: 100%; }
+    }
   </style>
 </head>
 <body>
 
   <div class="admin-bar">
-    <div class="admin-bar-title">🛡️ 運営専用管理モード</div>
-    <input type="password" id="admin-pass" placeholder="運営パスワード（投稿・削除に必須）">
+    <h1>【運営専用】掲示板管理ページ</h1>
+    <input type="password" id="admin-pass" placeholder="運営パスワードを入力" oninput="saveAdminPass()">
   </div>
-
-  <h1>掲示板</h1>
 
   <!-- スレッド一覧画面 -->
   <div id="list-view">
     <div class="box">
-      <h3>新規スレッド作成（運営投稿）</h3>
+      <h3>運営として新規スレッド作成</h3>
       <div class="row">
         <select id="new-category" title="ジャンルを選択"></select>
-        <input type="text" id="new-author" value="運営" placeholder="名前（初期値: 運営）">
+        <input type="text" id="new-author" value="運営" placeholder="表示名（例: 運営）">
       </div>
       <input type="text" id="new-title" placeholder="スレッドのタイトル（必須）">
       <textarea id="new-body" rows="3" placeholder="最初のコメント（省略可）"></textarea>
@@ -70,7 +171,7 @@
     </div>
 
     <div class="box">
-      <h3>スレッド検索・絞り込み</h3>
+      <h3>スレッド検索・管理（パスワード認証で削除）</h3>
       <div class="row">
         <select id="search-category" onchange="renderThreads()">
           <option value="">すべてのジャンル</option>
@@ -81,67 +182,75 @@
     </div>
   </div>
 
-  <!-- スレッド詳細画面（タイトル → コメント入力欄 → コメント一覧） -->
+  <!-- スレッド詳細画面 -->
   <div id="detail-view" style="display:none;">
     <button onclick="showListView()" style="margin-bottom: 12px; background: #666;">← 一覧に戻る</button>
+
     <div class="box" style="padding: 12px 15px;">
       <div id="detail-header"></div>
     </div>
 
     <div class="box">
-      <h3 style="margin-top: 0;">コメントを書き込む（運営返信）</h3>
-      <input type="text" id="comment-author" value="運営" placeholder="名前（初期値: 運営）">
-      <textarea id="comment-body" rows="3" placeholder="コメント本文（必須）"></textarea>
+      <h3>運営としてコメントを書き込む</h3>
+      <input type="text" id="comment-author" value="運営" placeholder="表示名（例: 運営）">
+      <textarea id="comment-body" rows="3" placeholder="運営コメント本文（必須）"></textarea>
       <button id="add-comment-btn" onclick="addComment()">運営として書き込む</button>
     </div>
 
     <div class="box">
+      <h3>コメント一覧（パスワード認証で削除）</h3>
       <div id="comment-list"></div>
     </div>
   </div>
 
-  <button id="scroll-top-btn" onclick="scrollToTop()" title="最上部へ戻る">↑</button>
+  <button id="scroll-top-btn" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" title="一番上へ戻る">↑</button>
 
   <script>
-    const GAS_URL = 'https://script.google.com/macros/s/AKfycbxSy6SU48QBfSKTi8-kB3ZmA3sLpIkoyEt5XcKtxKn_eWS-FR-pD6p9KYgMvSWIEfv5bA/exec';
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyO_9bj6vSSYHp1xzVaSBYQ13NL8aQvT7vBJSTdvdv6ZCwImCYPMDq3JNILSstogobT/exec';
 
     let allThreads = [];
     let allComments = [];
     let categories = [];
     let currentThreadId = null;
-    const likingSet = new Set();
 
-    function getDeviceUserId() {
-      let uid = localStorage.getItem('bbs_device_uid');
-      if (!uid) {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-        uid = '';
-        for (let i = 0; i < 8; i++) {
-          uid += chars.charAt(Math.floor(Math.random() * chars.length));
-        }
-        localStorage.setItem('bbs_device_uid', uid);
+    window.onload = () => {
+      const savedPass = sessionStorage.getItem('bbs_admin_pass');
+      if (savedPass) document.getElementById('admin-pass').value = savedPass;
+      fetchData();
+    };
+
+    function saveAdminPass() {
+      sessionStorage.setItem('bbs_admin_pass', document.getElementById('admin-pass').value);
+    }
+
+    function getAdminPass() {
+      return document.getElementById('admin-pass').value.trim();
+    }
+
+    function getDeviceSecret() {
+      let secret = localStorage.getItem('bbs_device_secret');
+      if (!secret) {
+        const arr = new Uint8Array(16);
+        crypto.getRandomValues(arr);
+        secret = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem('bbs_device_secret', secret);
       }
-      return uid;
+      return secret;
     }
 
-    function getLikedComments() {
-      try {
-        return JSON.parse(localStorage.getItem('bbs_liked_comments') || '[]');
-      } catch (e) {
-        return [];
-      }
+    async function getThreadScopedUserId(threadId) {
+      const secret = getDeviceSecret();
+      const raw = `${secret}:${String(threadId).trim()}`;
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+      const base64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+      return base64.replace(/[^a-zA-Z0-9]/g, '').slice(0, 8);
     }
 
-    function setLikedComments(list) {
-      localStorage.setItem('bbs_liked_comments', JSON.stringify(list));
+    function isAdminFlag(val, userId) {
+      return val === true || String(val).trim().toUpperCase() === 'TRUE' || String(userId).trim() === 'ADMIN';
     }
 
-    function isAdminFlag(item) {
-      const val = String(item.is_admin || '').trim().toUpperCase();
-      return item.is_admin === true || val === 'TRUE' || String(item.user_id || '').trim() === 'ADMIN';
-    }
-
-    function formatDateTime(val) {
+    function formatDate(val) {
       if (!val) return '';
       const d = new Date(val);
       if (isNaN(d.getTime())) return String(val);
@@ -149,86 +258,20 @@
       return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
-    function escapeHTML(str) {
-      return String(str == null ? '' : str).replace(/[&<>"']/g, match => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[match]));
-    }
-
-    function scrollToTop() {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    async function toggleLike(commentId) {
-      if (likingSet.has(commentId)) return;
-      const comment = allComments.find(c => String(c.comment_id).trim() === String(commentId).trim());
-      if (!comment) return;
-
-      likingSet.add(commentId);
-      const likedList = getLikedComments();
-      const alreadyLiked = likedList.includes(commentId);
-      const delta = alreadyLiked ? -1 : 1;
-      const prevLikes = Number(comment.likes) || 0;
-
-      // 楽観的UI更新（即座に反映）
-      comment.likes = Math.max(0, prevLikes + delta);
-      if (alreadyLiked) {
-        setLikedComments(likedList.filter(id => id !== commentId));
-      } else {
-        likedList.push(commentId);
-        setLikedComments(likedList);
-      }
-      renderComments(currentThreadId);
-
-      try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'toggleLike', comment_id: commentId, delta })
-        });
-        const result = await res.json();
-        if (result.status === 'success') {
-          comment.likes = result.likes;
-          renderComments(currentThreadId);
-        } else {
-          throw new Error(result.message || '保存エラー');
-        }
-      } catch (e) {
-        // 失敗時はロールバック
-        comment.likes = prevLikes;
-        setLikedComments(likedList);
-        renderComments(currentThreadId);
-        alert('いいねの保存に失敗しました: ' + e.message);
-      } finally {
-        likingSet.delete(commentId);
-      }
-    }
-
-
-    window.onload = () => {
-      const savedPass = sessionStorage.getItem('bbs_admin_pass');
-      if (savedPass) document.getElementById('admin-pass').value = savedPass;
-      document.getElementById('admin-pass').addEventListener('input', (e) => {
-        sessionStorage.setItem('bbs_admin_pass', e.target.value);
+    async function postToGas(payload) {
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
       });
-      fetchData();
-    };
-
-    function getAdminPassOrAlert() {
-      const pass = document.getElementById('admin-pass').value.trim();
-      if (!pass) {
-        alert('上部の欄に運営パスワードを入力してください。');
-        document.getElementById('admin-pass').focus();
-        return null;
-      }
-      return pass;
+      return await res.json();
     }
 
     async function fetchData() {
       try {
         const res = await fetch(GAS_URL);
         const data = await res.json();
-        allThreads = (data.threads || []).reverse();
+        allThreads = (data.threads || []).slice().reverse();
         allComments = data.comments || [];
         const baseCats = (data.categories && data.categories.length) ? data.categories : ['その他'];
         categories = ['運営より', ...baseCats.filter(c => c !== '運営より')];
@@ -259,8 +302,8 @@
       const selectedCat = document.getElementById('search-category').value;
 
       const filtered = allThreads.filter(t => {
-        const matchTitle = String(t.title || '').toLowerCase().includes(keyword);
-        const matchCat = !selectedCat || String(t.category || '').trim() === selectedCat;
+        const matchTitle = String(t.title).toLowerCase().includes(keyword);
+        const matchCat = !selectedCat || t.category === selectedCat;
         return matchTitle && matchCat;
       });
 
@@ -271,53 +314,57 @@
       }
 
       listEl.innerHTML = filtered.map(t => {
-        const count = allComments.filter(c => String(c.thread_id).trim() === String(t.thread_id).trim()).length;
-        const isAdmin = isAdminFlag(t);
-        const catClass = t.category === '運営より' ? 'badge badge-admin-cat' : 'badge';
-        const authorHtml = isAdmin
-          ? `<span class="author-admin">${escapeHTML(t.author || '運営')}</span><span class="admin-badge">運営</span>`
-          : `<span>${escapeHTML(t.author || '名無し')}</span>`;
+        const tid = String(t.thread_id).trim();
+        const count = allComments.filter(c => String(c.thread_id).trim() === tid).length;
+        const admin = isAdminFlag(t.is_admin, t.user_id);
+        const isNotice = t.category === '運営より';
+        const authorHtml = admin
+          ? `<span class="author-admin">${escapeHTML(t.author)}</span><span class="admin-badge">運営</span>`
+          : `<span>${escapeHTML(t.author)}</span>`;
 
         return `
-          <div class="thread-item ${isAdmin ? 'is-admin-row' : ''}">
-            <div class="thread-main" onclick="openThread('${escapeHTML(t.thread_id)}')">
-              <span class="${catClass}">${escapeHTML(t.category || 'その他')}</span>
+          <div class="thread-item">
+            <div class="thread-main" onclick="openThread('${escapeHTML(tid)}')">
+              <span class="badge ${isNotice ? 'badge-admin-cat' : ''}">${escapeHTML(t.category || 'その他')}</span>
               <strong>${escapeHTML(t.title)}</strong> (${count})
-              <div class="meta" style="margin-top: 3px;">
-                作成者: ${authorHtml}
-                <span class="user-id">ID:${escapeHTML(t.user_id || '----')}</span>
-                <span>| ${formatDateTime(t.created_at)}</span>
+              <div class="meta">
+                <span>作成者:</span>
+                ${authorHtml}
+                <span class="user-id">ID:${escapeHTML(t.user_id || '---')}</span>
+                <span>| ${formatDate(t.created_at)}</span>
               </div>
             </div>
-            <button class="btn-del" onclick="adminDeleteItem('thread', '${escapeHTML(t.thread_id)}')">削除</button>
+            <button class="btn-del" onclick="adminDelete('thread', '${escapeHTML(tid)}')">削除</button>
           </div>
         `;
       }).join('');
     }
 
     function openThread(threadId) {
-      currentThreadId = threadId;
-      const thread = allThreads.find(t => String(t.thread_id).trim() === String(threadId).trim());
+      currentThreadId = String(threadId).trim();
+      const thread = allThreads.find(t => String(t.thread_id).trim() === currentThreadId);
       if (!thread) return showListView();
 
-      const isAdmin = isAdminFlag(thread);
-      const catClass = thread.category === '運営より' ? 'badge badge-admin-cat' : 'badge';
-      const authorHtml = isAdmin
-        ? `<span class="author-admin">${escapeHTML(thread.author || '運営')}</span><span class="admin-badge">運営</span>`
-        : `<span>${escapeHTML(thread.author || '名無し')}</span>`;
+      const admin = isAdminFlag(thread.is_admin, thread.user_id);
+      const isNotice = thread.category === '運営より';
+      const authorHtml = admin
+        ? `<span class="author-admin">${escapeHTML(thread.author)}</span><span class="admin-badge">運営</span>`
+        : `<strong>${escapeHTML(thread.author)}</strong>`;
 
       document.getElementById('detail-header').innerHTML = `
-        <span class="${catClass}">${escapeHTML(thread.category || 'その他')}</span>
+        <span class="badge ${isNotice ? 'badge-admin-cat' : ''}">${escapeHTML(thread.category || 'その他')}</span>
         <h2 style="margin: 6px 0 4px;">${escapeHTML(thread.title)}</h2>
         <div class="meta">
-          作成者: ${authorHtml}
-          <span class="user-id">ID:${escapeHTML(thread.user_id || '----')}</span>
-          <span>| ${formatDateTime(thread.created_at)}</span>
+          <span>作成者:</span>
+          ${authorHtml}
+          <span class="user-id">ID:${escapeHTML(thread.user_id || '---')}</span>
+          <span>| ${formatDate(thread.created_at)}</span>
         </div>
       `;
       document.getElementById('list-view').style.display = 'none';
       document.getElementById('detail-view').style.display = 'block';
-      renderComments(threadId);
+      window.scrollTo({ top: 0 });
+      renderComments(currentThreadId);
     }
 
     function showListView() {
@@ -329,45 +376,37 @@
     function renderComments(threadId) {
       const comments = allComments.filter(c => String(c.thread_id).trim() === String(threadId).trim());
       const listEl = document.getElementById('comment-list');
+
       if (comments.length === 0) {
-        listEl.innerHTML = '<p style="margin:0; color:#666;">まだコメントがありません。</p>';
+        listEl.innerHTML = '<p>まだコメントがありません。</p>';
         return;
       }
-      const likedList = getLikedComments();
-
       listEl.innerHTML = comments.map((c, index) => {
-        const cId = String(c.comment_id).trim();
-        const isAdmin = isAdminFlag(c);
-        const isLiked = likedList.includes(cId);
-        const likes = Number(c.likes) || 0;
-        const authorHtml = isAdmin
-          ? `<span class="author-admin">${escapeHTML(c.author || '運営')}</span><span class="admin-badge">運営</span>`
-          : `<strong>${escapeHTML(c.author || '名無し')}</strong>`;
+        const cid = String(c.comment_id).trim();
+        const admin = isAdminFlag(c.is_admin, c.user_id);
+        const likeCount = Number(c.likes) || 0;
+        const authorHtml = admin
+          ? `<strong class="author-admin">${escapeHTML(c.author)}</strong><span class="admin-badge">運営</span>`
+          : `<strong>${escapeHTML(c.author)}</strong>`;
 
         return `
-          <div class="comment ${isAdmin ? 'is-admin-comment' : ''}">
+          <div class="comment ${admin ? 'comment-admin' : ''}">
             <div class="meta">
               <span>${index + 1}:</span>
               ${authorHtml}
-              <span class="user-id">ID:${escapeHTML(c.user_id || '----')}</span>
-              <span>(${formatDateTime(c.created_at)})</span>
-              <button class="btn-del" onclick="adminDeleteItem('comment', '${escapeHTML(cId)}')">削除</button>
+              <span class="user-id">ID:${escapeHTML(c.user_id || '---')}</span>
+              <span>(${formatDate(c.created_at)}) | ♥ ${likeCount}</span>
+              <button class="btn-del" style="margin-left:auto;" onclick="adminDelete('comment', '${escapeHTML(cid)}')">削除</button>
             </div>
-            <div class="comment-body">${escapeHTML(c.body)}</div>
-            <div class="comment-footer">
-              <button class="btn-like ${isLiked ? 'liked' : ''}" onclick="toggleLike('${escapeHTML(cId)}')">
-                ${isLiked ? '♥' : '♡'} いいね <span>${likes}</span>
-              </button>
-            </div>
+            <p class="comment-body">${escapeHTML(c.body)}</p>
           </div>
         `;
       }).join('');
     }
 
     async function createThread() {
-      const adminPass = getAdminPassOrAlert();
-      if (!adminPass) return;
-
+      const adminPass = getAdminPass();
+      if (!adminPass) return alert('上部の「運営パスワード」を入力してください');
       const title = document.getElementById('new-title').value.trim();
       if (!title) return alert('タイトルを入力してください');
 
@@ -375,29 +414,32 @@
       btn.disabled = true;
       btn.innerText = '送信中...';
 
-      try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'createThread',
-            category: document.getElementById('new-category').value,
-            title,
-            author: document.getElementById('new-author').value.trim() || '運営',
-            body: document.getElementById('new-body').value.trim(),
-            isAdmin: true,
-            adminPass
-          })
-        });
-        const result = await res.json();
-        if (result.status === 'error') throw new Error(result.message);
+      const newThreadId = 'T' + Date.now();
+      const userId = await getThreadScopedUserId(newThreadId);
 
-        document.getElementById('new-title').value = '';
-        document.getElementById('new-body').value = '';
-        await fetchData();
-        if (result.thread_id) openThread(result.thread_id);
+      const payload = {
+        action: 'createThread',
+        thread_id: newThreadId,
+        category: document.getElementById('new-category').value,
+        title,
+        author: document.getElementById('new-author').value.trim() || '運営',
+        body: document.getElementById('new-body').value.trim(),
+        adminPass,
+        userId
+      };
+
+      try {
+        const result = await postToGas(payload);
+        if (result.status === 'error') {
+          alert(result.message);
+        } else {
+          document.getElementById('new-title').value = '';
+          document.getElementById('new-body').value = '';
+          await fetchData();
+          if (result.thread_id) openThread(result.thread_id);
+        }
       } catch (e) {
-        alert('作成に失敗しました: ' + e.message);
+        alert('送信に失敗しました。');
       } finally {
         btn.disabled = false;
         btn.innerText = '運営としてスレッドを立てる';
@@ -405,9 +447,8 @@
     }
 
     async function addComment() {
-      const adminPass = getAdminPassOrAlert();
-      if (!adminPass) return;
-
+      const adminPass = getAdminPass();
+      if (!adminPass) return alert('上部の「運営パスワード」を入力してください');
       const body = document.getElementById('comment-body').value.trim();
       if (!body) return alert('コメント本文を入力してください');
 
@@ -415,52 +456,43 @@
       btn.disabled = true;
       btn.innerText = '送信中...';
 
-      try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'addComment',
-            thread_id: currentThreadId,
-            author: document.getElementById('comment-author').value.trim() || '運営',
-            body,
-            isAdmin: true,
-            adminPass
-          })
-        });
-        const result = await res.json();
-        if (result.status === 'error') throw new Error(result.message);
+      const userId = await getThreadScopedUserId(currentThreadId);
 
+      const payload = {
+        action: 'addComment',
+        thread_id: currentThreadId,
+        author: document.getElementById('comment-author').value.trim() || '運営',
+        body,
+        adminPass,
+        userId
+      };
+
+      try {
+        await postToGas(payload);
         document.getElementById('comment-body').value = '';
         await fetchData();
       } catch (e) {
-        alert('書き込みに失敗しました: ' + e.message);
+        alert('送信に失敗しました。');
       } finally {
         btn.disabled = false;
         btn.innerText = '運営として書き込む';
       }
     }
 
-    async function adminDeleteItem(targetType, targetId) {
-      const adminPass = getAdminPassOrAlert();
-      if (!adminPass) return;
-
-      const label = targetType === 'thread' ? 'このスレッド（コメント含む）' : 'このコメント';
-      if (!confirm(`運営権限で${label}を削除しますか？`)) return;
+    async function adminDelete(targetType, targetId) {
+      let adminPass = getAdminPass();
+      if (!adminPass) {
+        const input = prompt('運営パスワードを入力してください:');
+        if (input === null || !input.trim()) return;
+        adminPass = input.trim();
+        document.getElementById('admin-pass').value = adminPass;
+        saveAdminPass();
+      } else {
+        if (!confirm('この投稿を削除しますか？')) return;
+      }
 
       try {
-        const res = await fetch(GAS_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'delete',
-            targetType,
-            targetId,
-            adminDelete: true,
-            adminPass
-          })
-        });
-        const result = await res.json();
+        const result = await postToGas({ action: 'delete', targetType, targetId, adminDelete: true, adminPass });
         if (result.status === 'error') {
           alert(result.message);
         } else {
@@ -469,8 +501,14 @@
           await fetchData();
         }
       } catch (e) {
-        alert('削除に失敗しました: ' + e.message);
+        alert('削除に失敗しました。');
       }
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, match => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[match]));
     }
   </script>
 </body>
